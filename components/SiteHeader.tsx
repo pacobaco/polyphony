@@ -10,6 +10,7 @@ export function SiteHeader() {
         <span className="site-wordmark">Polyphony</span>
       </Link>
       <span style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+        <style>{"@media (max-width: 560px) { .site-bar .site-credit { display: none; } }"}</style>
         <ScholaButton />
         <a className="site-credit" href="https://sagadoglabs.com" rel="noopener">
           by Saga Dog Labs
