@@ -1,0 +1,21 @@
+public/pieces/mille-regrets.musicxml and public/pieces/mille-regrets.json are derived
+from josquin/milleRegrets.abc in the music21 corpus, which carries this notice:
+
+  Copyright (C) 1999  Laura E. Conrad lconrad@world.std.com
+  233 Broadway, Cambridge, MA 02139, USA
+
+  This information is free; you can redistribute it and/or modify it
+  under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This work is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+Changes made: converted from ABC to MusicXML/JSON with music21, the four voices
+merged into one score, text underlay attached per voice, editorial "f" annotations
+removed (the accidentals themselves are kept), and a fermata added on the final note.
+
+Full license text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

@@ -1,0 +1,4 @@
+public/pieces/{ein-feste-burg,o-haupt,wachet-auf}.* are derived from the music21 corpus
+(bach/bwv80.8.mxl, bach/bwv244.62.mxl, bach/bwv140.7.mxl), encoded by Margaret Greentree
+(jsbchorales.net). The compositions are in the public domain. See the music21 corpus
+license note: https://github.com/cuthbertLab/music21/blob/master/music21/corpus/license.txt

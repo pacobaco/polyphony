@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#1f3a6e"/>
+      <stop offset="0.6" stop-color="#11214a"/>
+      <stop offset="1" stop-color="#0a1430"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dc96"/>
+      <stop offset="0.5" stop-color="#d4a94f"/>
+      <stop offset="1" stop-color="#9c7530"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#d4a94f" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- five staff lines -->
+  <g stroke="#d4a94f" stroke-opacity="0.22" stroke-width="3">
+    <line x1="70" y1="186" x2="442" y2="186"/>
+    <line x1="56" y1="221" x2="456" y2="221"/>
+    <line x1="50" y1="256" x2="462" y2="256"/>
+    <line x1="56" y1="291" x2="456" y2="291"/>
+    <line x1="70" y1="326" x2="442" y2="326"/>
+  </g>
+  <!-- four interweaving voices -->
+  <g fill="none" stroke-linecap="round" stroke-width="11">
+    <path d="M78 176 C150 120, 220 150, 262 200 S 360 250, 404 238" stroke="#f6dc96"/>
+    <path d="M78 236 C150 214, 210 290, 266 256 S 356 168, 404 178" stroke="#e2bd6a"/>
+    <path d="M78 296 C150 300, 214 236, 270 262 S 352 352, 404 352" stroke="#c99a45"/>
+    <path d="M78 352 C160 380, 226 318, 282 318 S 366 290, 404 296" stroke="#a97c34"/>
+  </g>
+  <!-- note heads: four voices arriving together -->
+  <g fill="url(#gold)" stroke="#0a1430" stroke-width="4">
+    <ellipse cx="410" cy="178" rx="23" ry="16" transform="rotate(-22 410 178)"/>
+    <ellipse cx="410" cy="238" rx="23" ry="16" transform="rotate(-22 410 238)"/>
+    <ellipse cx="410" cy="296" rx="23" ry="16" transform="rotate(-22 410 296)"/>
+    <ellipse cx="410" cy="352" rx="23" ry="16" transform="rotate(-22 410 352)"/>
+  </g>
+</svg>
