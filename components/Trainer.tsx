@@ -4,6 +4,7 @@ import type { Engine } from "@/lib/engine";
 import { VOICES, type PieceData, type PieceMeta, type VoiceId, type NoteEvent } from "@/lib/pieces";
 import { detectPitch, hzToMidi, midiName } from "@/lib/pitch";
 import { Score, type ScoreHandle } from "./Score";
+import { trackSchola } from "@/lib/schola";
 
 type Mix = Record<VoiceId, number>;
 type Sample = { q: number; m: number | null };
@@ -156,8 +157,21 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
       cents += Math.abs(diff);
       if (Math.abs(diff) <= 50) hits++;
     }
-    if (total > 10) setResult({ score: Math.round((hits / total) * 100), cents: voiced ? Math.round(cents / voiced) : 0, voiced: Math.round((voiced / total) * 100) });
-  }, [myNotes, fold]);
+    if (total > 10) {
+      const pct = Math.round((hits / total) * 100);
+      setResult({ score: pct, cents: voiced ? Math.round(cents / voiced) : 0, voiced: Math.round((voiced / total) * 100) });
+      // Schola Saga progress (no-op unless signed in at schola.sagadoglabs.com)
+      trackSchola("polyphony", {
+        kind: "singback",
+        piece: meta.id,
+        pieceTitle: meta.title,
+        segment: phrase < 0 ? "all" : phrase,
+        score: pct / 100,
+        mastered: pct >= 70,
+        meta: { part: voice, total: data?.phrases.length ?? null, voiced: Math.round((voiced / total) * 100) },
+      });
+    }
+  }, [myNotes, fold, meta.id, meta.title, phrase, voice, data]);
 
   const draw = useCallback(
     (q: number) => {
