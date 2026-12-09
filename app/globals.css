@@ -335,3 +335,6 @@ input[type="range"] { accent-color: var(--gold); width: 100%; }
   .site-credit { font-size: 0.7rem; letter-spacing: 0.1em; }
   .score-box { max-height: 26rem; }
 }
+
+.opt.sound select { font: inherit; padding: 0.25rem 0.4rem; border-radius: 0.4rem; border: 1px solid rgba(20, 30, 60, 0.3); background: #fff; color: inherit; }
+.opt.sound .loading-note { opacity: 0.75; }

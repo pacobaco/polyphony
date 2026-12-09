@@ -12,7 +12,14 @@ Live: https://polyphony.sagadoglabs.com
 - **Sing-back:** turn on the mic and your pitch is detected in the browser (YIN, Web Audio API). A live trace shows your voice against the target notes, and each pass gets a score (percentage of the phrase sung within 50 cents; optional octave folding).
 - The score for your part (or the full score) is engraved with OpenSheetMusicDisplay and follows playback. Lyrics show under the notes wherever the source has them.
 
-Playback is synthesized with Tone.js. No API keys, no server-side audio, nothing is uploaded.
+Playback uses **sampled choir voices** by default (Tone.js `Sampler`), with a switch back to the original synth tones. Sing-back gates out room noise, band-limits the mic signal before pitch detection, repairs octave jumps and smooths the pitch over a few frames; a "No headphones" option turns on the browser's echo cancelling. No API keys, no server-side audio, nothing is uploaded.
+
+### Choir samples
+
+- Source: the Fluid (R3) GM SoundFont by Frank Wen (MIT license), presets "Choir Aahs" and "Voice Oohs", rendered with FluidSynth by `scripts/render_choir.py`. License text: `LICENSES/choir-samples.txt` (also served at `/samples/choir/LICENSE.txt`).
+- 17 notes per vowel (C2–C6, every minor third), mono 64 kbps MP3, 7.6 s each, about 60 KB per note and 1 MB per vowel.
+- Lazy-loaded: nothing is fetched until you press Play, and then only the notes the current piece's four parts need (about 12 files, 0.7 MB). Each file is fetched and decoded once and shared by all sections.
+- There is no freely licensed per-section (S/A/T/B) choir set, so all four sections use the same mixed-choir samples; they differ by their ranges, a few cents of detune and a per-section tone filter.
 
 ## Pieces and sources
 

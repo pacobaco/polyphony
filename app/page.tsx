@@ -59,7 +59,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <p className="hint">Playback uses simple synthesized voices (Tone.js). Scores are engraved with OpenSheetMusicDisplay.</p>
+        <p className="hint">Playback uses sampled choir voices from the Fluid R3 SoundFont by Frank Wen (MIT license), with a synth option. Scores are engraved with OpenSheetMusicDisplay.</p>
       </section>
     </main>
   );

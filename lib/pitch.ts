@@ -1,10 +1,10 @@
 /** YIN pitch detector (de Cheveigné & Kawahara, 2002), tuned for singing voices. */
-export function detectPitch(buf: Float32Array, sampleRate: number, threshold = 0.15): { hz: number; clarity: number } | null {
+export function detectPitch(buf: Float32Array, sampleRate: number, threshold = 0.15, minRms = 0.01): { hz: number; clarity: number } | null {
   const n = buf.length;
   let rms = 0;
   for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / n);
-  if (rms < 0.01) return null;
+  if (rms < minRms) return null;
 
   const minTau = Math.floor(sampleRate / 1100);
   const maxTau = Math.min(Math.floor(sampleRate / 65), Math.floor(n / 2));

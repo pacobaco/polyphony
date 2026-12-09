@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Engine } from "@/lib/engine";
+import type { Engine, SoundKind, Vowel } from "@/lib/engine";
+import { SingSmoother } from "@/lib/singback";
 import { VOICES, type PieceData, type PieceMeta, type VoiceId, type NoteEvent } from "@/lib/pieces";
-import { detectPitch, hzToMidi, midiName } from "@/lib/pitch";
+import { midiName } from "@/lib/pitch";
 import { Score, type ScoreHandle } from "./Score";
 import { trackSchola } from "@/lib/schola";
 
@@ -48,6 +49,11 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
   const [guide, setGuide] = useState(true);
   const [fold, setFold] = useState(true);
   const [micErr, setMicErr] = useState<string | null>(null);
+  const [sound, setSound] = useState<SoundKind>("choir");
+  const [vowel, setVowel] = useState<Vowel>("aah");
+  const [soundLoading, setSoundLoading] = useState(false);
+  const [noHeadphones, setNoHeadphones] = useState(false);
+  const smoother = useRef(new SingSmoother());
   const [now, setNow] = useState(0);
   const [live, setLive] = useState<{ m: number | null; target: number | null }>({ m: null, target: null });
   const [result, setResult] = useState<{ score: number; cents: number; voiced: number } | null>(null);
@@ -71,6 +77,9 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
       setVoice(v);
       setMix(presetMix(v));
     }
+    const snd = localStorage.getItem("polyphony:sound");
+    if (snd === "synth") setSound("synth");
+    else if (snd === "ooh") setVowel("ooh");
   }, []);
 
   useEffect(() => {
@@ -132,10 +141,26 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
     }
     await engine.current.unlock();
     if (data && engine.current.data !== data) engine.current.load(data);
+    if (sound === "choir") setSoundLoading(true);
+    await engine.current.setSound(sound, vowel);
+    setSoundLoading(false);
     engine.current.setBpm(bpm);
     engine.current.setGains(gains);
     return engine.current;
-  }, [data, bpm, gains]);
+  }, [data, bpm, gains, sound, vowel]);
+
+  const chooseSound = (v: string) => {
+    const kind: SoundKind = v === "synth" ? "synth" : "choir";
+    const vw: Vowel = v === "ooh" ? "ooh" : "aah";
+    setSound(kind);
+    setVowel(vw);
+    localStorage.setItem("polyphony:sound", v);
+    const e = engine.current;
+    if (e) {
+      if (kind === "choir") setSoundLoading(true);
+      void e.setSound(kind, vw).then(() => setSoundLoading(false));
+    }
+  };
 
   const stopLoop = () => {
     if (raf.current) cancelAnimationFrame(raf.current);
@@ -243,8 +268,7 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
     if (sing && mic.current) {
       const { analyser, buf } = mic.current;
       analyser.getFloatTimeDomainData(buf);
-      const p = detectPitch(buf, e.context.sampleRate);
-      m = p && p.clarity > 0.8 ? hzToMidi(p.hz) : null;
+      m = smoother.current.push(buf, e.context.sampleRate);
       samples.current.push({ q, m });
       draw(q);
     }
@@ -284,8 +308,10 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
   const openMic = async (e: Engine) => {
     if (mic.current) return true;
     try {
+      // With headphones keep the raw signal; without, let the browser cancel the choir's echo.
+      const clean = noHeadphones;
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        audio: { echoCancellation: clean, noiseSuppression: clean, autoGainControl: false },
       });
       const ctx = e.context;
       const src = ctx.createMediaStreamSource(stream);
@@ -307,6 +333,7 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
     const e = await ensureEngine();
     if (sing && !(await openMic(e))) return;
     samples.current = [];
+    smoother.current.reset();
     setResult(null);
     lastQ.current = range.start;
     score.current?.seek(range.start);
@@ -406,6 +433,19 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
             Tempo {tempo}% <small>({Math.round(bpm)} bpm)</small>
             <input type="range" min={40} max={120} step={5} value={tempo} onChange={(e) => setTempo(Number(e.target.value))} aria-label="Tempo" />
           </label>
+          <label className="opt sound">
+            Voices
+            <select
+              value={sound === "synth" ? "synth" : vowel}
+              onChange={(e) => chooseSound(e.target.value)}
+              aria-label="Voice sound"
+            >
+              <option value="aah">Choir samples · “ah”</option>
+              <option value="ooh">Choir samples · “oo”</option>
+              <option value="synth">Synth tones</option>
+            </select>
+            {soundLoading && <small className="loading-note">Loading choir…</small>}
+          </label>
         </div>
         <div className="mode-row">
           <button className={`mode ${!sing ? "on" : ""}`} onClick={() => { if (playing) stop(); setSing(false); }}>Listen &amp; learn</button>
@@ -424,8 +464,21 @@ export function Trainer({ meta }: { meta: PieceMeta }) {
             <div className="opts">
               <label className="opt"><input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} /> Quiet guide on my part</label>
               <label className="opt"><input type="checkbox" checked={fold} onChange={(e) => setFold(e.target.checked)} /> Any octave counts</label>
+              <label className="opt">
+                <input
+                  type="checkbox"
+                  checked={noHeadphones}
+                  onChange={(e) => {
+                    setNoHeadphones(e.target.checked);
+                    // reopen the mic with the new setting next time
+                    mic.current?.stream.getTracks().forEach((t) => t.stop());
+                    mic.current = null;
+                  }}
+                  disabled={playing}
+                /> No headphones (echo cancelling)
+              </label>
             </div>
-            <p className="hint">Use headphones so the mic hears only you. A note counts as in tune within 50 cents.</p>
+            <p className="hint">Headphones work best, so the mic hears only you. Room noise is gated out and your pitch is smoothed over a few frames. A note counts as in tune within 50 cents.</p>
             {micErr && <p className="notice">{micErr}</p>}
           </div>
         )}
